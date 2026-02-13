@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Queen ❤️</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    overflow:hidden;
+    font-family:'Poppins', sans-serif;
+    background: radial-gradient(circle at center, #ff6b81, #2b1055);
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Bubble */
+.bubble {
+    position:absolute;
+    border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff, #ff4d6d);
+    box-shadow:0 0 20px rgba(255,255,255,0.8);
+    cursor:pointer;
+    animation: float 15s infinite linear;
+    will-change: transform;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh) scale(1);}
+    to { transform: translateY(-20vh) scale(1.2);}
+}
+
+/* Floating Hearts */
+.heart {
+    position:absolute;
+    color:#ffb3c6;
+    font-size:20px;
+    animation: rise linear forwards;
+    opacity:0.8;
+    pointer-events:none;
+}
+
+@keyframes rise {
+    from { transform: translateY(100vh); opacity:0;}
+    to { transform: translateY(-10vh); opacity:1;}
+}
+
+/* Popup */
+.popup {
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(0,0,0,0.85);
+    padding:30px 40px;
+    border-radius:20px;
+    color:white;
+    font-size:24px;
+    display:none;
+    z-index:1000;
+    text-align:center;
+}
+
+/* Mobile Font Optimization */
+@media (max-width:768px){
+    h1{font-size:32px !important;}
+    p{font-size:14px !important;}
+}
+</style>
+</head>
+
+<body class="flex items-center justify-center min-h-screen">
+
+<!-- Title -->
+<div class="absolute top-10 text-center text-white">
+    <h1 class="text-5xl md:text-6xl font-light tracking-widest">
+        My Universe ✨
+    </h1>
+    <p class="mt-2 text-lg opacity-80">Touch the bubbles 💖</p>
+</div>
+
+<!-- Popup -->
+<div id="popup" class="popup"></div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8fcd1b6b2.mp3?filename=romantic-113312.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const loveMessages = [
+"You are mine ❤️",
+"My Queen 👑",
+"My Everything 💖",
+"My Heartbeat 💓",
+"My Universe ✨",
+"Forever & Always ♾️",
+"My Soulmate 💍",
+"Endless Love 💞",
+"You're My Dream 🌹",
+"My Happiness 🌸",
+"My Sunshine ☀️",
+"Love You More Everyday 💗",
+"My Beautiful Angel 😇"
+];
+
+// Create Bubble
+function createBubble() {
+    const bubble = document.createElement("div");
+    bubble.classList.add("bubble");
+
+    const size = Math.random()*60+40;
+    bubble.style.width = size+"px";
+    bubble.style.height = size+"px";
+    bubble.style.left = Math.random()*100+"vw";
+    bubble.style.animationDuration = (Math.random()*10+10)+"s";
+
+    bubble.onclick = () => popBubble(bubble);
+
+    document.body.appendChild(bubble);
+    setTimeout(()=> bubble.remove(),20000);
+}
+
+// Pop Bubble
+function popBubble(bubble) {
+    const message = loveMessages[Math.floor(Math.random()*loveMessages.length)];
+
+    gsap.to(bubble, {
+        scale:0,
+        opacity:0,
+        duration:0.35,
+        ease:"power2.out",
+        onComplete:()=> bubble.remove()
+    });
+
+    confetti({
+        particleCount:120,
+        spread:80,
+        origin:{y:0.6}
+    });
+
+    const popup = document.getElementById("popup");
+    popup.innerText = message;
+    popup.style.display="block";
+
+    gsap.fromTo(popup,
+        {scale:0.8, opacity:0},
+        {scale:1, opacity:1, duration:0.4, ease:"back.out(1.7)"}
+    );
+
+    setTimeout(()=>{
+        gsap.to(popup,{opacity:0, duration:0.5});
+        setTimeout(()=> popup.style.display="none",500);
+    },2000);
+}
+
+// Floating Hearts
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random()*100+"vw";
+    heart.style.fontSize = (Math.random()*20+15)+"px";
+    heart.style.animationDuration = (Math.random()*5+5)+"s";
+    document.body.appendChild(heart);
+    setTimeout(()=> heart.remove(),10000);
+}
+
+setInterval(createBubble, 900);
+setInterval(createHeart, 600);
+
+// 🎵 Smooth Background Music (Mobile Safe)
+const bgMusic = document.getElementById("bgMusic");
+
+function startMusic() {
+    bgMusic.volume = 0;
+    bgMusic.play().then(() => {
+        let fade = setInterval(() => {
+            if (bgMusic.volume < 0.9) {
+                bgMusic.volume += 0.05;
+            } else {
+                bgMusic.volume = 1;
+                clearInterval(fade);
+            }
+        }, 200);
+    }).catch(()=>{});
+}
+
+document.body.addEventListener("click", startMusic, { once: true });
+document.body.addEventListener("touchstart", startMusic, { once: true });
+
+// Entrance animation
+gsap.from("h1", {y:-40, opacity:0, duration:1.2, ease:"power3.out"});
+gsap.from("p", {opacity:0, duration:1.8});
+</script>
+
+</body>
+</html>
